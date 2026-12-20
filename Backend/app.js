@@ -1,5 +1,6 @@
+const path=require('path');
 const dotenv=require('dotenv');
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env'), override: true });
 
 const express=require('express');
 const cors=require('cors');
@@ -9,6 +10,7 @@ const captainRoutes=require('./routes/captain-routes');
 const cookieParser=require('cookie-parser');
 const mapRoutes=require('./routes/maps-route');
 const rideRoutes=require('./routes/ride-route');
+const historyRoutes=require('./routes/ai-travel-routes')
 
 ConnectDB();
 
@@ -24,6 +26,7 @@ app.use('/users',userRoutes);
 app.use('/captains',captainRoutes);
 app.use('/maps',mapRoutes);
 app.use('/rides',rideRoutes);
+app.use('/ai-travel',historyRoutes);
 
 
 app.get('/',(req,res)=>{

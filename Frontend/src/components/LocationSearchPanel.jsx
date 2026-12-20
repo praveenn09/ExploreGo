@@ -1,45 +1,65 @@
-import React from 'react'
-import 'remixicon/fonts/remixicon.css'
+import "remixicon/fonts/remixicon.css";
 
-const LocationSearchPanel = (props) => {
-     
-    const handleSuggestions=(item)=>{
-       
-        const address = item.placePrediction.text.text;
+const LocationSearchPanel = ({
+  suggestions = [],
+  activeField,
+  setPickup,
+  setDestination,
+}) => {
+  const handleSelect = (item) => {
+    const address = item?.placePrediction?.text?.text;
+    if (!address) return;
 
-        if(props.activeField === 'pickup'){
-            props.setPickup(address);
-        }else{
-            props.setDestination(address);
-        }
-
-        // props.setVehiclePanelOpen(true);
-        // props.setPanelOpen(false);
+    if (activeField === "pickup") {
+      setPickup(address);
+    } else {
+      setDestination(address);
     }
+  };
 
- 
-
+  if (!suggestions.length) {
+    return (
+      <div className="py-6 text-center text-sm text-slate-400">
+        <i className="ri-map-pin-range-line text-2xl block mb-1.5 text-slate-300" />
+        Type at least 3 characters to search places for your{" "}
+        <span className="font-semibold text-slate-600">
+          {activeField === "pickup" ? "pickup point" : "destination"}
+        </span>
+        .
+      </div>
+    );
+  }
 
   return (
-    <div >
-       
-       {props.suggestions?.map((item,index)=>(
-         <div
-           key={index}
-           onClick={()=>{ handleSuggestions(item)}}
-          className='flex  gap-3 my-4 border-gray-50 active:border-black border-2 p-2 rounded-xl items-center justify-start cursor-pointer'
-         >
-          <h2 className='bg-[#eee] h-10 w-10 flex justify-center items-center rounded-full'>
-              <i className="ri-map-pin-line "></i>
-          </h2>
-           <h4>
-              {item.placePrediction.text.text}
-           </h4>
-         </div>
-       )) }
+    <div className="space-y-2 py-2">
+      {suggestions.map((item, index) => {
+        const text = item?.placePrediction?.text?.text;
+        if (!text) return null;
 
-    </div> 
-  )
-}
+        return (
+          <button
+            type="button"
+            key={index}
+            onClick={() => handleSelect(item)}
+            className="w-full text-left flex gap-3 border border-stone-200 hover:border-[#FF5A1F] hover:bg-orange-50/50 bg-stone-50/70 p-3 rounded-2xl items-center transition cursor-pointer"
+          >
+            <span
+              className={`h-9 w-9 shrink-0 flex justify-center items-center rounded-xl ${
+                activeField === "pickup"
+                  ? "bg-teal-100 text-teal-700"
+                  : "bg-orange-100 text-[#FF5A1F]"
+              }`}
+            >
+              <i className="ri-map-pin-2-line text-lg" />
+            </span>
+            <span className="text-sm font-medium text-slate-700 line-clamp-2">
+              {text}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
-export default LocationSearchPanel
+export default LocationSearchPanel;

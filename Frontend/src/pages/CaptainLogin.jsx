@@ -1,142 +1,164 @@
 import axios from "axios";
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CaptainDataContext } from "../context/CaptainContext";
+import BrandLogo from "../components/BrandLogo";
 
 const CaptainLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const { setCaptain } = useContext(CaptainDataContext);
   const navigate = useNavigate();
 
   const submitHandler = async (e) => {
     e.preventDefault();
-
-    const captainData = {
-      email,
-      password,
-    };
+    setError("");
+    setLoading(true);
 
     try {
       const url = `${import.meta.env.VITE_BASE_URL}/captains/login`;
-      const response = await axios.post(url, captainData);
+      const response = await axios.post(url, { email, password });
 
       if (response.status === 200) {
         const data = response.data;
-
         localStorage.setItem("token", data.token);
         setCaptain(data.captain);
+        setEmail("");
+        setPassword("");
         navigate("/captain-home");
       }
-    } catch (error) {
-      console.log(error.response?.data || error.message);
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Invalid email or password. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    setEmail("");
-    setPassword("");
   };
 
   return (
-    <div className="min-h-screen flex bg-white">
-
-      {/* Left Image */}
-      <div className="hidden lg:flex lg:w-1/2 relative">
-        <img
-          src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=1200"
-          alt="Captain"
-          className="w-full h-screen object-cover"
+    <div className="min-h-screen bg-[#F7F5F0] flex flex-col lg:flex-row">
+      {/* Left Captain Command Rail */}
+      <div className="lg:w-[44%] bg-[#071B1E] text-white p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-30 blur-3xl"
+          style={{ background: "radial-gradient(circle, #14B8A6 0%, transparent 70%)" }}
         />
 
-        <div className="absolute inset-0 bg-black/40 flex flex-col justify-center px-14 text-white">
-          <h1 className="text-5xl font-bold leading-tight">
-            Drive.<br />
-            Earn.<br />
-            Grow.
-          </h1>
+        <div className="relative z-10 flex items-center justify-between">
+          <Link to="/">
+            <BrandLogo theme="dark" size="md" badge="CAPTAIN" />
+          </Link>
+          <Link
+            to="/login"
+            className="lg:hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-white/10 text-orange-300"
+          >
+            Traveler Login
+          </Link>
+        </div>
 
-          <p className="mt-6 text-lg text-gray-200">
-            Join thousands of drivers earning every day with Uber.
+        <div className="relative z-10 my-10 lg:my-0 space-y-5">
+          <span className="inline-block text-xs font-bold uppercase tracking-widest text-teal-300 bg-teal-500/15 border border-teal-400/25 px-3 py-1 rounded-full">
+            Driver Console
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+            Drive on your{" "}
+            <span className="text-teal-300">own rhythm</span> with ExploreGo.
+          </h1>
+          <p className="text-slate-300 text-sm sm:text-base max-w-md leading-relaxed">
+            Receive real-time nearby ride dispatches, verify riders via OTP, and track
+            your trips from one sleek command dashboard.
           </p>
+        </div>
+
+        <div className="relative z-10 hidden lg:flex items-center gap-4 text-xs text-slate-400">
+          <span className="flex items-center gap-1.5">
+            <i className="ri-radar-line text-teal-300" /> Instant ride alerts
+          </span>
+          <span>•</span>
+          <span className="flex items-center gap-1.5">
+            <i className="ri-shield-keyhole-line text-[#FF6B2C]" /> OTP trip verification
+          </span>
         </div>
       </div>
 
-      {/* Right Form */}
-      <div className="w-full lg:w-1/2 flex justify-center items-center px-6 py-10">
-
-        <div className="w-full max-w-md">
-
-          <img
-            className="w-28 mb-10"
-            src="https://www.freepnglogos.com/uploads/black-uber-logo-png-6.png"
-            alt="Uber Logo"
-          />
-
-          <h2 className="text-3xl font-bold mb-2">
-            Captain Login
+      {/* Right Login Card */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+        <div className="w-full max-w-md bg-white rounded-3xl border border-stone-200/80 shadow-xl shadow-slate-900/5 p-7 sm:p-9">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            Captain Sign In
           </h2>
-
-          <p className="text-gray-500 mb-8">
-            Welcome back! Please login to continue.
+          <p className="text-slate-500 text-sm mt-1 mb-6">
+            Access your live dispatch &amp; active trips.
           </p>
 
-          <form onSubmit={submitHandler}>
+          {error ? (
+            <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : null}
 
-            <label className="font-medium">
-              Email
-            </label>
+          <form onSubmit={submitHandler} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                Captain Email
+              </label>
+              <input
+                type="email"
+                placeholder="captain@example.com"
+                className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
 
-            <input
-              type="email"
-              placeholder="email@example.com"
-              className="w-full mt-2 mb-6 px-4 py-3 rounded-lg border bg-gray-100 outline-none focus:ring-2 focus:ring-black"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-
-            <label className="font-medium">
-              Password
-            </label>
-
-            <input
-              type="password"
-              placeholder="Password"
-              className="w-full mt-2 mb-8 px-4 py-3 rounded-lg border bg-gray-100 outline-none focus:ring-2 focus:ring-black"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                Password
+              </label>
+              <input
+                type="password"
+                placeholder="Enter your password"
+                className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
 
             <button
-              className="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition"
+              disabled={loading}
+              className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold transition shadow-md shadow-teal-600/20"
             >
-              Login
+              {loading ? "Signing in..." : "Enter Captain Console"}
             </button>
-
           </form>
 
-          <p className="text-center mt-6">
-            Join a fleet?
+          <p className="text-center text-sm text-slate-600 mt-6">
+            Want to drive with ExploreGo?
             <Link
               to="/captain-signup"
-              className="text-blue-600 font-semibold ml-1 hover:underline"
+              className="text-teal-700 font-semibold ml-1.5 hover:underline"
             >
               Register as Captain
             </Link>
           </p>
 
-          <Link
-            to="/login"
-            className="mt-6 flex justify-center items-center w-full bg-[#d5622d] hover:bg-[#b44f20] transition text-white font-semibold py-3 rounded-lg"
-          >
-            Sign in as User
-          </Link>
-
+          <div className="mt-6 pt-5 border-t border-stone-100">
+            <Link
+              to="/login"
+              className="flex justify-center items-center gap-2 w-full bg-[#FF5A1F] hover:bg-[#e84c12] transition text-white font-semibold py-3 rounded-xl text-sm"
+            >
+              <i className="ri-compass-3-line" />
+              <span>Switch to Traveler Sign In</span>
+            </Link>
+          </div>
         </div>
-
       </div>
-
     </div>
   );
 };

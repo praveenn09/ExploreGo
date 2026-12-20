@@ -1,41 +1,32 @@
-import React, { useContext, useState } from 'react'
-import { createContext } from 'react'
+import { createContext, useState } from "react";
 
-export const CaptainDataContext=createContext();
+// eslint-disable-next-line react-refresh/only-export-components
+export const CaptainDataContext = createContext();
 
-// export const useCaptain=()=>{
-//     const context=useContext(CaptainContext);
-//     if(!context){
-//        throw new Error('useCaptain must be used within a CaptainDataProvider');
-//     }
-//     return context;
-// }
+const CaptainContext = ({ children }) => {
+  const [captain, setCaptain] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-const CaptainContext = ({children}) => {
+  const updateCaptain = (captainData) => {
+    setCaptain(captainData);
+  };
 
-    const [captain,setCaptain]=useState('');
-    const [isLoading,setIsLoading]=useState(false);
-    const [error,setError]=useState('');
+  const value = {
+    captain,
+    setCaptain,
+    isLoading,
+    setIsLoading,
+    error,
+    setError,
+    updateCaptain,
+  };
 
-    const updateCaptain=(captainData)=>{
-        setCaptain(captainData);
-    };
-
-    const value={
-        captain,
-        setCaptain,
-        isLoading,
-        setIsLoading,
-        error,
-        setError,
-        updateCaptain
-
-    };
   return (
-     <CaptainDataContext.Provider value={value}>
-        {children}
-     </CaptainDataContext.Provider>
-  )
-}
+    <CaptainDataContext.Provider value={value}>
+      {children}
+    </CaptainDataContext.Provider>
+  );
+};
 
-export default CaptainContext
+export default CaptainContext;

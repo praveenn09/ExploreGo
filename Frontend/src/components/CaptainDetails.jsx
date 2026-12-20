@@ -1,53 +1,74 @@
-import React,{useContext} from 'react'
-import {CaptainDataContext} from '../context/CaptainContext';
+import { useContext } from "react";
+import { CaptainDataContext } from "../context/CaptainContext";
+import VehicleIllustration, { ProfileAvatar } from "./VehicleIllustration";
 
 const CaptainDetails = () => {
+  const { captain } = useContext(CaptainDataContext);
+  const firstName = captain?.fullname?.firstname || "Captain";
+  const lastName = captain?.fullname?.lastname || "";
+  const vehicleType = captain?.vehicle?.vehicleType || "car";
+  const plate = captain?.vehicle?.plate || "--";
+  const capacity = captain?.vehicle?.capacity || "--";
 
-  const {captain}=useContext(CaptainDataContext);
   return (
-    <div>
-          {/* name &image& earning */}
-                    <div className='flex items-center justify-between'> 
-                        <div className='flex items-center justify-start gap-3'>
-                            <img className='h-10 w-10 rounded-full object-cover' src="https://imgs.search.brave.com/Nh-7RzpUZIU70KhGc3T0zwvBghEkmcqtdSKO5UAyN_4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMjE3/NjM2ODI4MS9waG90/by9tYW4tc3R1ZGVu/dC1hbmQtdHlwaW5n/LXdpdGgtcGhvbmUt/b3V0ZG9vci1mb3It/Y29tbXVuaWNhdGlv/bi1zY2hvbGFyc2hp/cC1mZWVkYmFjay1h/bmQuanBnP3M9NjEy/eDYxMiZ3PTAmaz0y/MCZjPS1abVFJcUVk/QzA0Mi1CbVFZQlQt/UVN4cjBKTzVhVEVT/QWZuWExheGJ0Wms9" alt="driver" />
-                            <h4 className="text-lg font-medium capitalize">
-                              {captain?.fullname?.firstname}
-                              {captain?.fullname?.lastname
-                                ? ` ${captain.fullname.lastname}`
-                                : ""}
-                            </h4>
-                        </div>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <ProfileAvatar name={firstName} accent="teal" className="w-12 h-12 text-lg" />
+          <div className="min-w-0">
+            <h4 className="font-display text-lg font-bold text-slate-900 capitalize truncate">
+              {firstName} {lastName}
+            </h4>
+            <p className="text-xs text-slate-500 uppercase tracking-wider">
+              {plate} · <span className="capitalize">{vehicleType}</span>
+            </p>
+          </div>
+        </div>
 
-                        <div className='text-right'>
-                            <h4 className='text-xl font-semibold'>₹295.56</h4>
-                            <p className='text-sm text-gray-600'>Earned</p>
-                        </div>
-                    </div>
-                  
-                  {/* total distance */}
-                  <div className='flex p-3 mt-6 bg-gray-100 rounded-xl justify-center gap-5 items-start'> 
-                        <div className='text-center '>
-                          <i className="text-3xl mb-2 font-thin ri-time-line"></i>
-                          <h5 className='text-lg font-medium'>10.2</h5>
-                          <p className='text-sm text-gray-600'>Hours Online</p>
-                        </div>
+        <div className="w-14 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0">
+          <VehicleIllustration type={vehicleType} className="w-11 h-7" />
+        </div>
+      </div>
 
-                        <div className='text-center '>
-                                <i className="text-3xl  mb-2font-thin ri-speed-up-line"></i>
-                                <h5 className='text-lg font-medium'>10.2</h5>
-                                <p className='text-sm text-gray-600'>Hours Online</p>
-                        </div>
-                          
+      {/* Live Listening Banner */}
+      <div className="flex items-center justify-between rounded-2xl bg-[#071B1E] text-white px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping" />
+          <span className="text-xs font-semibold text-teal-200">
+            Radar active — listening for nearby ride requests
+          </span>
+        </div>
+        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white">
+          Live
+        </span>
+      </div>
 
-                        <div className='text-center '>
-                            <i className="text-3xl mb-2 font-thin ri-booklet-line"></i>
-                            <h5 className='text-lg font-medium'>10.2</h5>
-                            <p className='text-sm text-gray-600'>Hours Online</p>
-                        </div>
-                     
-                  </div>
+      {/* Telemetry Row */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-3 text-center">
+          <i className="ri-radar-line text-xl text-teal-600" />
+          <h5 className="font-display text-sm font-bold text-slate-900 mt-1">Online</h5>
+          <p className="text-[11px] text-slate-500">Status</p>
+        </div>
+
+        <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-3 text-center">
+          <i className="ri-car-line text-xl text-[#FF5A1F]" />
+          <h5 className="font-display text-sm font-bold text-slate-900 capitalize mt-1">
+            {vehicleType}
+          </h5>
+          <p className="text-[11px] text-slate-500">Fleet class</p>
+        </div>
+
+        <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-3 text-center">
+          <i className="ri-group-line text-xl text-amber-600" />
+          <h5 className="font-display text-sm font-bold text-slate-900 mt-1">
+            {capacity} Seats
+          </h5>
+          <p className="text-[11px] text-slate-500">Capacity</p>
+        </div>
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default CaptainDetails
+export default CaptainDetails;

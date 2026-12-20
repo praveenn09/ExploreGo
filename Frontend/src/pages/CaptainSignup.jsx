@@ -1,8 +1,8 @@
-import React, { useState, useContext,useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { CaptainDataContext } from "../context/CaptainContext";
-import axios from 'axios';
-import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import BrandLogo from "../components/BrandLogo";
 
 const CaptainSignup = () => {
   const [email, setEmail] = useState("");
@@ -13,244 +13,262 @@ const CaptainSignup = () => {
   const [vehiclePlate, setVehiclePlate] = useState("");
   const [vehicleType, setVehicleType] = useState("");
   const [vehicleCapacity, setVehicleCapacity] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const { captain, setCaptain } = useContext(CaptainDataContext);
-
-  const navigate=useNavigate();
+  const { setCaptain } = useContext(CaptainDataContext);
+  const navigate = useNavigate();
 
   const submitHandler = async (e) => {
     e.preventDefault();
-
-       
+    setError("");
+    setLoading(true);
 
     const newCaptainData = {
       fullname: {
-        firstname:firstName,
-        lastname:lastName,
+        firstname: firstName.trim(),
+        ...(lastName.trim() ? { lastname: lastName.trim() } : {}),
       },
-      email,
+      email: email.trim(),
       password,
       vehicle: {
-        color: vehicleColor,
-        plate: vehiclePlate,
+        color: vehicleColor.trim(),
+        plate: vehiclePlate.trim(),
         capacity: Number(vehicleCapacity),
-        vehicleType:vehicleType
-        
+        vehicleType,
       },
     };
 
-     try {
-        const url = `${import.meta.env.VITE_BASE_URL}/captains/register`;
+    try {
+      const url = `${import.meta.env.VITE_BASE_URL}/captains/register`;
+      const response = await axios.post(url, newCaptainData);
 
-        const response = await axios.post(url, newCaptainData);
-
-        if (response.status === 201) {
-
-            const data = response.data;
-
-            setCaptain(data.captain);
-
-            localStorage.setItem("token", data.token);
-
-            navigate("/captain-home");
-        }
-
-    } catch (error) {
-        console.log(error.response?.data || error.message);
+      if (response.status === 201) {
+        const data = response.data;
+        setCaptain(data.captain);
+        localStorage.setItem("token", data.token);
+        setEmail("");
+        setPassword("");
+        setFirstName("");
+        setLastName("");
+        setVehicleColor("");
+        setVehiclePlate("");
+        setVehicleType("");
+        setVehicleCapacity("");
+        navigate("/captain-home");
+      }
+    } catch (err) {
+      const firstValidationMsg = err.response?.data?.errors?.[0]?.msg;
+      setError(
+        firstValidationMsg ||
+          err.response?.data?.message ||
+          "Could not register captain. Check your vehicle details."
+      );
+    } finally {
+      setLoading(false);
     }
-
-
-    setEmail("");
-    setPassword("");
-    setFirstName("");
-    setLastName("");
-    setVehicleColor("");
-    setVehiclePlate("");
-    setVehicleType("");
-    setVehicleCapacity("");
   };
 
- return (
-  <div className="min-h-screen flex bg-white">
-    {/* Left Image */}
-    <div className="hidden lg:flex lg:w-1/2 h-screen relative">
-      <img
-        // src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d?w=1200"
-        src="https://plus.unsplash.com/premium_photo-1742070466375-0c0de76cdc77?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8Y2FyJTIwaW4lMjB0cmFmZmljfGVufDB8fDB8fHww"
-        alt="Captain"
-        className="w-full h-full object-cover"
-      />
-
-      <div className="absolute inset-0 bg-black/50 flex flex-col justify-center px-16 text-white">
-        <h1 className="text-5xl font-bold leading-tight">
-          Drive.
-          <br />
-          Earn.
-          <br />
-          Grow.
-        </h1>
-
-        <p className="mt-6 text-lg text-gray-200">
-          Join Uber as a Captain and earn on your own schedule.
-        </p>
-      </div>
-    </div>
-
-    {/* Right Form */}
-    <div className="w-full lg:w-1/2 min-h-screen flex items-center justify-center px-5 py-6">
-      <div className="w-full max-w-lg">
-
-        <img
-          className="w-24 mb-4"
-          src="https://www.freepnglogos.com/uploads/black-uber-logo-png-6.png"
-          alt="Uber Logo"
+  return (
+    <div className="min-h-screen bg-[#F7F5F0] flex flex-col lg:flex-row">
+      {/* Left Captain Brand Rail */}
+      <div className="lg:w-[40%] bg-[#071B1E] text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-25 blur-3xl"
+          style={{ background: "radial-gradient(circle, #14B8A6 0%, transparent 70%)" }}
         />
 
-        <h2 className="text-2xl lg:text-3xl font-bold mb-1">
-          Captain Signup
-        </h2>
+        <div className="relative z-10">
+          <Link to="/">
+            <BrandLogo theme="dark" size="md" badge="CAPTAIN" />
+          </Link>
+        </div>
 
-        <p className="text-sm text-gray-500 mb-5">
-          Create your captain account and start earning today.
+        <div className="relative z-10 my-8 lg:my-0 space-y-5">
+          <span className="inline-block text-xs font-bold uppercase tracking-widest text-teal-300 bg-teal-500/15 border border-teal-400/25 px-3 py-1 rounded-full">
+            Fleet Onboarding
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
+            Register your vehicle &amp; start{" "}
+            <span className="text-teal-300">accepting trips</span>.
+          </h1>
+          <p className="text-slate-300 text-sm leading-relaxed">
+            Sedans, Motorcycles, and City Tuks are all welcome on the ExploreGo fleet.
+          </p>
+        </div>
+
+        <p className="relative z-10 hidden lg:block text-xs text-slate-400">
+          ExploreGo Captain Network · Instant dispatch notifications
         </p>
+      </div>
 
-        <form onSubmit={submitHandler}>
-
-          <label className="font-medium">Captain Name</label>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1 mb-4">
-            <input
-              className="w-full bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-              type="text"
-              placeholder="First Name"
-              required
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-            />
-
-            <input
-              className="w-full bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-              type="text"
-              placeholder="Last Name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-            />
-          </div>
-
-          <label className="font-medium">Email</label>
-
-          <input
-            className="w-full mt-2 mb-3 bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-            type="email"
-            placeholder="email@example.com"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <label className="font-medium">Password</label>
-
-          <input
-            className="w-full mt-2 mb-3 bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-            type="password"
-            placeholder="Password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          <label className="font-medium">Vehicle Color</label>
-
-          <input
-            className="w-full mt-2 mb-3 bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-            type="text"
-            placeholder="White"
-            required
-            value={vehicleColor}
-            onChange={(e) => setVehicleColor(e.target.value)}
-          />
-
-          <label className="font-medium">Vehicle Plate Number</label>
-
-          <input
-            className="w-full mt-2 mb-3 bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-            type="text"
-            placeholder="HR26AB1234"
-            required
-            value={vehiclePlate}
-            onChange={(e) => setVehiclePlate(e.target.value)}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-
-            <div>
-              <label className="font-medium">Vehicle Type</label>
-
-              <select
-                className="w-full mt-2 bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-                required
-                value={vehicleType}
-                onChange={(e) => setVehicleType(e.target.value)}
-              >
-                <option value="">Select Type</option>
-                <option value="car">Car</option>
-                <option value="motorcycle">Motorcycle</option>
-                <option value="auto">Auto</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="font-medium">Capacity</label>
-
-              <input
-                className="w-full mt-2 bg-gray-100 border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-black"
-                type="number"
-                placeholder="4"
-                min="1"
-                max="10"
-                required
-                value={vehicleCapacity}
-                onChange={(e) => setVehicleCapacity(e.target.value)}
-              />
-            </div>
-
-          </div>
-
-          <button
-            className="w-full bg-black hover:bg-gray-800 transition text-white font-semibold rounded-lg py-2.5"
-          >
-            Create Captain Account
-          </button>
-
-          <p className="text-center mt-3">
-            Already have an account?
-            <Link
-              to="/captain-login"
-              className="text-blue-600 font-semibold ml-1 hover:underline"
-            >
-              Login Here
-            </Link>
+      {/* Right Signup Card */}
+      <div className="flex-1 flex items-center justify-center p-5 sm:p-8">
+        <div className="w-full max-w-xl bg-white rounded-3xl border border-stone-200/80 shadow-xl shadow-slate-900/5 p-6 sm:p-8">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            Captain Registration
+          </h2>
+          <p className="text-slate-500 text-sm mt-1 mb-5">
+            Enter your driver profile and vehicle details.
           </p>
 
-        </form>
+          {error ? (
+            <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : null}
 
-        <p className="text-xs text-gray-500 text-center mt-1 leading-5">
-          By continuing, you agree to our
-          <span className="text-blue-600 underline cursor-pointer">
-            {" "}Terms of Service
-          </span>{" "}
-          and
-          <span className="text-blue-600 underline cursor-pointer">
-            {" "}Privacy Policy
-          </span>
-          . Your personal and trip information is handled securely.
-        </p>
+          <form onSubmit={submitHandler} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                Captain Name
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                  type="text"
+                  placeholder="First name"
+                  minLength={3}
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+                <input
+                  className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                  type="text"
+                  placeholder="Last name (optional)"
+                  minLength={3}
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                />
+              </div>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Email
+                </label>
+                <input
+                  className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                  type="email"
+                  placeholder="captain@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Password
+                </label>
+                <input
+                  className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                  type="password"
+                  placeholder="Min 6 characters"
+                  minLength={6}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-stone-100">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                Vehicle Information
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Vehicle Color
+                  </label>
+                  <input
+                    className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                    type="text"
+                    placeholder="e.g. Pearl White"
+                    minLength={3}
+                    required
+                    value={vehicleColor}
+                    onChange={(e) => setVehicleColor(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Plate Number
+                  </label>
+                  <input
+                    className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition uppercase"
+                    type="text"
+                    placeholder="HR26AB1234"
+                    minLength={3}
+                    required
+                    value={vehiclePlate}
+                    onChange={(e) => setVehiclePlate(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Vehicle Category
+                  </label>
+                  <select
+                    className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                    required
+                    value={vehicleType}
+                    onChange={(e) => setVehicleType(e.target.value)}
+                  >
+                    <option value="">Select Category</option>
+                    <option value="car">Explore Sedan (Car)</option>
+                    <option value="motorcycle">Swift Moto (Motorcycle)</option>
+                    <option value="auto">City Tuk (Auto)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Passenger Capacity
+                  </label>
+                  <input
+                    className="w-full bg-stone-50 focus:bg-white border border-stone-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600 transition"
+                    type="number"
+                    placeholder="4"
+                    min="1"
+                    max="10"
+                    required
+                    value={vehicleCapacity}
+                    onChange={(e) => setVehicleCapacity(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button
+              disabled={loading}
+              className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 transition text-white font-semibold rounded-xl py-3.5 shadow-md shadow-teal-600/20"
+            >
+              {loading ? "Registering..." : "Create Captain Account"}
+            </button>
+
+            <p className="text-center text-sm text-slate-600 pt-1">
+              Already registered?
+              <Link
+                to="/captain-login"
+                className="text-teal-700 font-semibold ml-1.5 hover:underline"
+              >
+                Captain Sign In
+              </Link>
+            </p>
+          </form>
+        </div>
       </div>
     </div>
-  </div>
-);
-
+  );
 };
 
 export default CaptainSignup;
