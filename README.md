@@ -17,7 +17,7 @@ Use these credentials to test the Traveler and Captain portals *(if using a fres
 ### Captain (Driver) — `/captain-login`
 | Field | Value |
 |---|---|
-| **Email** | `captain@gmail.com` |
+| **Email** | `captainn@gmail.com` |
 | **Password** | `123456` |
 
 ---
